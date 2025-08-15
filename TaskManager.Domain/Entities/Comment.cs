@@ -4,6 +4,10 @@ namespace TaskManager.Domain.Entities;
 
 public class Comment
 {
-    public string? Text { get; set; }
+    public Guid Id { get; set; }
+    public string? Body { get; set; }
     public TaskItem? TaskItem { get; set; }
+    public User Author { get; set; } = null!;
+    public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
 }
