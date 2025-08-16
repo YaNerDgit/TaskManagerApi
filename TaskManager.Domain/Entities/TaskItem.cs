@@ -12,9 +12,11 @@ public class TaskItem
     public DateTime CreatedAt { get; set; }
     public DateTime DueDate { get; set; }
     public DateTime UpdatedAt { get; set; }
-
+    
     public Guid? ExecutorId { get; set; }
     public User? Executor { get; set; }
+    
+    public List<Attachment>? Attachments { get; set; }
 }
 
 public enum TaskItemStatus
