@@ -2,4 +2,4 @@
 
 namespace TaskManager.Application.DTO;
 
-public record BoardDto(Guid Id, string Title, User Owner, DateTime CreatedAt, DateTime UpdatedAt);
+public record BoardDto(Guid Id, string Title, Guid OwnerId, DateTime CreatedAt, DateTime UpdatedAt);
