@@ -3,7 +3,7 @@ using TaskManager.Domain.Entities;
 
 namespace TaskManager.Infrastructure.Persistence;
 
-public class TaskManagerDbContext : DbContext
+public class TaskManagerDbContext(DbContextOptions<TaskManagerDbContext> options) : DbContext(options)
 {
     public DbSet<User> Users => Set<User>();
     public DbSet<Board> Boards => Set<Board>();

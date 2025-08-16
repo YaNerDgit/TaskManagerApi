@@ -6,7 +6,7 @@ using TaskManager.Application.Mapping;
 using TaskManager.Domain.Entities;
 using TaskManager.Infrastructure.Persistence;
 
-namespace TaskManager.Infrastructure.Services.User;
+namespace TaskManager.Infrastructure.Services.Users;
 
 public class UsersService(TaskManagerDbContext context) : IUsersService
 {
@@ -41,7 +41,8 @@ public class UsersService(TaskManagerDbContext context) : IUsersService
 
     public async Task<UserDto> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        var user = await context.Users.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+        var user = await context.Users.AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
         if (user == null)
         {
             throw new KeyNotFoundException("User not found");
@@ -52,7 +53,8 @@ public class UsersService(TaskManagerDbContext context) : IUsersService
 
     public async Task<UserDto> GetByEmailAsync(string email, CancellationToken cancellationToken = default)
     {
-        var user = await context.Users.FirstOrDefaultAsync(x => x.Email == email, cancellationToken);
+        var user = await context.Users.AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Email == email, cancellationToken);
         if (user == null)
         {
             throw new KeyNotFoundException("User not found");
@@ -63,7 +65,8 @@ public class UsersService(TaskManagerDbContext context) : IUsersService
 
     public async Task<UserDto> GetByUsernameAsync(string username, CancellationToken cancellationToken = default)
     {
-        var user = await context.Users.FirstOrDefaultAsync(x => x.UserName == username, cancellationToken);
+        var user = await context.Users.AsNoTracking()
+            .FirstOrDefaultAsync(x => x.UserName == username, cancellationToken);
         if (user == null)
         {
             throw new KeyNotFoundException("User not found");
@@ -72,19 +75,19 @@ public class UsersService(TaskManagerDbContext context) : IUsersService
         return user.ToDto();
     }
 
-    public async Task<UserDto> UpdateAsync(UpdateUserRequest request, CancellationToken cancellationToken = default)
+    public async Task<UserDto> UpdateAsync(UpdateUserRequest user, CancellationToken cancellationToken = default)
     {
-        var existingEntity = await context.Users.FirstOrDefaultAsync(x => x.Id == request.Id, cancellationToken);
+        var existingEntity = await context.Users.FirstOrDefaultAsync(x => x.Id == user.Id, cancellationToken);
         if (existingEntity == null)
         {
             throw new KeyNotFoundException("User not found");
         }
 
-        existingEntity.UserName = request.UserName;
-        existingEntity.Email = request.Email;
+        existingEntity.UserName = user.UserName;
+        existingEntity.Email = user.Email;
         //TODO Не забыть про хеш. пароля
-        existingEntity.PasswordHash = request.Password;
-        
+        existingEntity.PasswordHash = user.Password;
+
         await context.SaveChangesAsync(cancellationToken);
 
         return existingEntity.ToDto();

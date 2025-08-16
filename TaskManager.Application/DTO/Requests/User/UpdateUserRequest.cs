@@ -1,3 +1,3 @@
 ﻿namespace TaskManager.Application.DTO.Requests.User;
 
-public record UpdateUserRequest(string UserName, string Email, string Password);
+public record UpdateUserRequest(Guid Id, string UserName, string Email, string Password);

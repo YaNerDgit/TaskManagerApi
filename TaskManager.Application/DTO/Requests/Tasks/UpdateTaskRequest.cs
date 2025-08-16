@@ -3,9 +3,10 @@
 namespace TaskManager.Application.DTO.Requests.Tasks;
 
 public record UpdateTaskRequest(
+    Guid Id,
     string Title,
     string? Description,
-    TaskItemStatus? Status,
+    TaskItemStatus Status,
     TaskItemPriority TaskPriority,
-    DateTime? DueDate,
-    Domain.Entities.User? Executor);
+    DateTime DueDate,
+    Guid ExecutorId);

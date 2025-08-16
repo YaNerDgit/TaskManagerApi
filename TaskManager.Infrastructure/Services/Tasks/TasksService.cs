@@ -11,20 +11,20 @@ namespace TaskManager.Infrastructure.Services.Tasks;
 
 public class TasksService(TaskManagerDbContext context) : ITasksService
 {
-    public async Task<TaskDto> CreateAsync(CreateTaskRequest request, CancellationToken cancellationToken = default)
+    public async Task<TaskDto> CreateAsync(CreateTaskRequest task, CancellationToken cancellationToken = default)
     {
         var entity = new TaskItem();
 
         var taskSaveResult = await context.AddAsync(entity, cancellationToken);
 
         var taskEntityResult = taskSaveResult.Entity;
-        taskEntityResult.Title = request.Title;
-        taskEntityResult.Description = request.Description;
+        taskEntityResult.Title = task.Title;
+        taskEntityResult.Description = task.Description;
         taskEntityResult.CreatedAt = DateTime.UtcNow;
         taskEntityResult.UpdatedAt = DateTime.UtcNow;
         taskEntityResult.TaskStatus = TaskItemStatus.New;
-        taskEntityResult.DueDate = request.DueDate;
-        taskEntityResult.TaskPriority = request.TaskPriority;
+        taskEntityResult.DueDate = task.DueDate;
+        taskEntityResult.TaskPriority = task.TaskPriority;
 
         await context.SaveChangesAsync(cancellationToken);
 
@@ -33,7 +33,8 @@ public class TasksService(TaskManagerDbContext context) : ITasksService
 
     public async Task<TaskDto> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        var entity = await context.TaskItems.FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
+        var entity = await context.TaskItems.AsNoTracking()
+            .FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
         if (entity == null)
         {
             throw new KeyNotFoundException("Task Not Found");
@@ -44,7 +45,8 @@ public class TasksService(TaskManagerDbContext context) : ITasksService
 
     public async Task<TaskDto> GetByExecutorIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        var entity = await context.TaskItems.FirstOrDefaultAsync(t => t.ExecutorId == id, cancellationToken);
+        var entity = await context.TaskItems.AsNoTracking()
+            .FirstOrDefaultAsync(t => t.ExecutorId == id, cancellationToken);
         if (entity == null)
         {
             throw new KeyNotFoundException("Task Not Found");
@@ -56,25 +58,26 @@ public class TasksService(TaskManagerDbContext context) : ITasksService
     public async Task<GetTasksResponse> GetAllAsync(CancellationToken cancellationToken = default)
     {
         var entitiesDtos = await context.TaskItems
+            .AsNoTracking()
             .Select(t => t.ToDto())
             .ToListAsync(cancellationToken);
         return new GetTasksResponse(entitiesDtos);
     }
 
-    public async Task<TaskDto> UpdateAsync(UpdateTaskRequest request, CancellationToken cancellationToken = default)
+    public async Task<TaskDto> UpdateAsync(UpdateTaskRequest task, CancellationToken cancellationToken = default)
     {
-        var entity = await context.TaskItems.FirstOrDefaultAsync(t => t.Id == request.Id, cancellationToken);
+        var entity = await context.TaskItems.FirstOrDefaultAsync(t => t.Id == task.Id, cancellationToken);
         if (entity == null)
         {
             throw new KeyNotFoundException("Task Not Found");
         }
-        entity.Title = request.Title;
-        entity.Description = request.Description;
-        entity.TaskStatus = request.Status;
-        entity.TaskPriority = request.TaskPriority;
-        entity.DueDate = request.DueDate;
+        entity.Title = task.Title;
+        entity.Description = task.Description;
+        entity.TaskStatus = task.Status;
+        entity.TaskPriority = task.TaskPriority;
+        entity.DueDate = task.DueDate;
         entity.UpdatedAt = DateTime.UtcNow;
-        entity.ExecutorId = request.ExecutorId;
+        entity.ExecutorId = task.ExecutorId;
         
         await context.SaveChangesAsync(cancellationToken);
         
