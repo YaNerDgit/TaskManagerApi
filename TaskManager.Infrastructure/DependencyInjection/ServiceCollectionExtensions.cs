@@ -1,9 +1,16 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.IdentityModel.Tokens;
 using TaskManager.Application.Abstractions;
+using TaskManager.Domain.Entities;
 using TaskManager.Infrastructure.Persistence;
 using TaskManager.Infrastructure.Services.Attachment;
+using TaskManager.Infrastructure.Services.Auth;
 using TaskManager.Infrastructure.Services.Boards;
 using TaskManager.Infrastructure.Services.Comments;
 using TaskManager.Infrastructure.Services.Tasks;
@@ -24,6 +31,54 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ICommentsService, CommentsService>();
         services.AddScoped<IBoardsService, BoardsService>();
         services.AddScoped<IAttachmentsService, AttachmentsService>();
+        return services;
+    }
+
+    public static IServiceCollection AddBearerAuthentication(this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        services.AddAuthentication(x =>
+            {
+                x.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                x.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+            })
+            .AddJwtBearer(x =>
+            {
+                x.RequireHttpsMetadata = false;
+                x.SaveToken = true;
+                x.UseSecurityTokenValidators = true;
+                x.TokenValidationParameters = new TokenValidationParameters
+                {
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.ASCII.GetBytes(
+                        configuration["Authentication:TokenPrivateKey"]!)),
+                    ValidIssuer = "test",
+                    ValidAudience = "test",
+                    ValidateIssuer = true,
+                    ValidateAudience = true,
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true
+                };
+            });
+        services.AddAuthorization(options =>
+        {
+            options.AddPolicy("Admin", policy => policy.RequireRole("admin"));
+            options.AddPolicy("User", policy => policy.RequireRole("user"));
+        });
+        
+
+        services.AddTransient<IAuthService, AuthService>();
+
+        services.AddDefaultIdentity<User>(options =>
+            {
+                options.SignIn.RequireConfirmedAccount = false;
+                options.Password.RequiredLength = 6;
+                options.Password.RequireNonAlphanumeric = false;
+            })
+            .AddEntityFrameworkStores<TaskManagerDbContext>()
+            .AddUserManager<UserManager<User>>()
+            .AddUserStore<UserStore<User, RoleEntity, TaskManagerDbContext, Guid>>();
+        
+
         return services;
     }
 }

@@ -1,4 +1,5 @@
 ﻿using TaskManager.Domain.Entities;
+using TaskManager.Domain.Entities.Enums;
 
 namespace TaskManager.Application.DTO.Requests.Tasks;
 

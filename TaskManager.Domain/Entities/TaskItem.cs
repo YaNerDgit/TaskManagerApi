@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using TaskManager.Domain.Entities.Enums;
 
 namespace TaskManager.Domain.Entities;
 
@@ -17,18 +18,4 @@ public class TaskItem
     public User? Executor { get; set; }
     
     public List<Attachment>? Attachments { get; set; }
-}
-
-public enum TaskItemStatus
-{
-    New,
-    InProgress,
-    Done
-}
-
-public enum TaskItemPriority
-{
-    Low,
-    Medium,
-    High
 }

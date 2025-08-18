@@ -1,4 +1,5 @@
 ﻿using Microsoft.OpenApi.Models;
+using TaskManager.Application.Options;
 
 namespace TaskManager.Api.Extensions;
 
@@ -37,6 +38,12 @@ public static class ServiceCollectionExtensions
                 }
             });
         });
+        return builder;
+    }
+
+    public static WebApplicationBuilder AddOptions(this WebApplicationBuilder builder)
+    {
+        builder.Services.Configure<AuthOptions>(builder.Configuration.GetSection("Authentication"));
         return builder;
     }
 }

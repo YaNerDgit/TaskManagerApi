@@ -5,6 +5,7 @@ using TaskManager.Application.DTO.Requests.Tasks;
 using TaskManager.Application.DTO.Responses.Tasks;
 using TaskManager.Application.Mapping;
 using TaskManager.Domain.Entities;
+using TaskManager.Domain.Entities.Enums;
 using TaskManager.Infrastructure.Persistence;
 
 namespace TaskManager.Infrastructure.Services.Tasks;

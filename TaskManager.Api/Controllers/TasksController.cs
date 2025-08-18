@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using TaskManager.Application.Abstractions;
 using TaskManager.Application.DTO.Requests.Tasks;
 
@@ -34,6 +35,8 @@ public class TasksController(ITasksService tasks) : ControllerBase
     }
 
     [HttpGet]
+    [Authorize]
+    //[Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken = default)
     {
         var result = await tasks.GetAllAsync(cancellationToken);
