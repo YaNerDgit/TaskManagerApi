@@ -1,3 +1,3 @@
 ﻿namespace TaskManager.Application.DTO.Requests.Boards;
 
-public record CreateBoardRequest(string Title, Guid OwnerId);
+public record CreateBoardRequest(Guid OwnerId, string Title);

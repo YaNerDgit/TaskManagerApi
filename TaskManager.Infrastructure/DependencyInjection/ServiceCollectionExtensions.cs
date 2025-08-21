@@ -61,8 +61,8 @@ public static class ServiceCollectionExtensions
             });
         services.AddAuthorization(options =>
         {
-            options.AddPolicy("Admin", policy => policy.RequireRole("admin"));
-            options.AddPolicy("User", policy => policy.RequireRole("user"));
+            options.AddPolicy("Admin", policy => policy.RequireRole("Admin"));
+            options.AddPolicy("User", policy => policy.RequireRole("User"));
         });
         
 

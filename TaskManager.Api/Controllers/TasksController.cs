@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TaskManager.Application.Abstractions;
 using TaskManager.Application.DTO.Requests.Tasks;
@@ -7,11 +8,21 @@ namespace TaskManager.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class TasksController(ITasksService tasks) : ControllerBase
+public class TasksController(
+    ITasksService tasks,
+    IValidator<CreateTaskRequest> createTaskValidator,
+    IValidator<UpdateTaskRequest> updateTaskValidator) : ControllerBase
 {
     [HttpPost]
-    public async Task<IActionResult> Create([FromBody] CreateTaskRequest request)
+    [Authorize]
+    public async Task<IActionResult> Create([FromBody] CreateTaskRequest request, CancellationToken cancellationToken = default)
     {
+        var validationResult = await createTaskValidator.ValidateAsync(request, cancellationToken);
+        if (!validationResult.IsValid)
+        {
+            throw new ValidationException(validationResult.Errors);
+        }
+        
         var result = await tasks.CreateAsync(request);
 
         return Ok(result);
@@ -35,8 +46,7 @@ public class TasksController(ITasksService tasks) : ControllerBase
     }
 
     [HttpGet]
-    [Authorize]
-    //[Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken = default)
     {
         var result = await tasks.GetAllAsync(cancellationToken);
@@ -45,9 +55,16 @@ public class TasksController(ITasksService tasks) : ControllerBase
     }
 
     [HttpPut]
+    [Authorize]
     public async Task<IActionResult> Update([FromBody] UpdateTaskRequest request,
         CancellationToken cancellationToken = default)
     {
+        var validationResult = await updateTaskValidator.ValidateAsync(request, cancellationToken);
+        if (!validationResult.IsValid)
+        {
+            throw new ValidationException(validationResult.Errors);
+        }
+        
         var result = await tasks.UpdateAsync(request, cancellationToken);
 
         return Ok(result);

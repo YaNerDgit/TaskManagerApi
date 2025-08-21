@@ -1,10 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using TaskManager.Application.Abstractions;
-using TaskManager.Application.DTO;
-using TaskManager.Application.DTO.Requests.User;
 
 namespace TaskManager.Api.Controllers;
 
+[Authorize(Roles = "Admin")]
 [ApiController]
 [Route("api/[controller]")]
 public class UsersController(IUsersService users) : ControllerBase
@@ -35,7 +35,13 @@ public class UsersController(IUsersService users) : ControllerBase
 
         return Ok(result);
     }
-
+    
+    [HttpGet]
+    public async Task<IActionResult> GetAll(CancellationToken cancellationToken = default)
+    {
+        var result = await users.GetAllAsync(cancellationToken);
+        return Ok(result);
+    }
 
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete([FromRoute] Guid id, CancellationToken cancellationToken = default)
