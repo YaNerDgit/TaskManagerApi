@@ -1,13 +1,14 @@
 ﻿using TaskManager.Application.DTO;
+using TaskManager.Application.DTO.Responses.User;
 using TaskManager.Domain.Entities;
 
 namespace TaskManager.Application.Mapping;
 
 public static class UserMapper
 {
-    public static User ToEntity(this UserDto user)
+    public static ApplicationUser ToEntity(this UserDto user)
     {
-        return new User
+        return new ApplicationUser
         {
             Id = user.Id,
             UserName = user.UserName,
@@ -15,8 +16,8 @@ public static class UserMapper
         };
     }
 
-    public static UserDto ToDto(this User user)
+    public static UserDto ToDto(this ApplicationUser applicationUser)
     {
-        return new UserDto(user.Id, user.UserName, user.Email, null, null );
+        return new UserDto(applicationUser.Id, applicationUser.UserName, applicationUser.Email);
     }
 }

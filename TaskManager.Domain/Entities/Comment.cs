@@ -9,7 +9,7 @@ public class Comment
     public Guid TaskItemId { get; set; }
     public TaskItem TaskItem { get; set; } = null!;
     public Guid AuthorId { get; set; }
-    public User Author { get; set; } = null!;
+    public ApplicationUser Author { get; set; } = null!;
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
 }

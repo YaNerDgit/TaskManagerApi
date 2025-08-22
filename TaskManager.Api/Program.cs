@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.HttpLogging;
 using TaskManager.Api.Extensions;
 using TaskManager.Application.Extensions;
-using TaskManager.Infrastructure.DependencyInjection;
+using TaskManager.Infrastructure.Extensions;
 
 
 var builder = WebApplication.CreateBuilder(args);

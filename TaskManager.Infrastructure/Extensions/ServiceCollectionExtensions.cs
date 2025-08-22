@@ -14,9 +14,10 @@ using TaskManager.Infrastructure.Services.Auth;
 using TaskManager.Infrastructure.Services.Boards;
 using TaskManager.Infrastructure.Services.Comments;
 using TaskManager.Infrastructure.Services.Tasks;
+using TaskManager.Infrastructure.Services.Token;
 using TaskManager.Infrastructure.Services.Users;
 
-namespace TaskManager.Infrastructure.DependencyInjection;
+namespace TaskManager.Infrastructure.Extensions;
 
 public static class ServiceCollectionExtensions
 {
@@ -50,9 +51,9 @@ public static class ServiceCollectionExtensions
                 x.TokenValidationParameters = new TokenValidationParameters
                 {
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.ASCII.GetBytes(
-                        configuration["Authentication:TokenPrivateKey"]!)),
-                    ValidIssuer = "test",
-                    ValidAudience = "test",
+                        configuration["Jwt:Secret"]!)),
+                    ValidIssuer = configuration["Jwt:Issuer"],
+                    ValidAudience = configuration["Jwt:Audience"],
                     ValidateIssuer = true,
                     ValidateAudience = true,
                     ValidateLifetime = true,
@@ -67,16 +68,17 @@ public static class ServiceCollectionExtensions
         
 
         services.AddTransient<IAuthService, AuthService>();
+        services.AddTransient<ITokenService, TokenService>();
 
-        services.AddDefaultIdentity<User>(options =>
+        services.AddDefaultIdentity<ApplicationUser>(options =>
             {
                 options.SignIn.RequireConfirmedAccount = false;
                 options.Password.RequiredLength = 6;
                 options.Password.RequireNonAlphanumeric = false;
             })
             .AddEntityFrameworkStores<TaskManagerDbContext>()
-            .AddUserManager<UserManager<User>>()
-            .AddUserStore<UserStore<User, RoleEntity, TaskManagerDbContext, Guid>>();
+            .AddUserManager<UserManager<ApplicationUser>>()
+            .AddUserStore<UserStore<ApplicationUser, RoleEntity, TaskManagerDbContext, Guid>>();
         
 
         return services;

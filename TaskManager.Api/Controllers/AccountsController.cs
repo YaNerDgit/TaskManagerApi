@@ -1,10 +1,9 @@
 ﻿using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TaskManager.Application.Abstractions;
-using TaskManager.Application.DTO;
 using TaskManager.Application.DTO.Requests.User;
 using TaskManager.Domain.Entities;
-using TaskManager.Infrastructure.Persistence;
 
 namespace TaskManager.Api.Controllers;
 
@@ -40,8 +39,37 @@ public class AccountsController(
             throw new ValidationException(validationResult.Errors);
         }
 
-        var result = await authService.Register(request);
+        var result = await authService.Register(request, cancellationToken);
 
         return Ok(result);
+    }
+
+    [HttpPost]
+    [Route("refresh-token")]
+    public async Task<IActionResult> RefreshToken(TokenModel? tokenModel)
+    {
+        var result = await authService.RefreshToken(tokenModel);
+
+        return Ok(result);
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpPost]
+    [Route("revoke/{username}")]
+    public async Task<IActionResult> Revoke(string username, CancellationToken cancellationToken = default)
+    {
+        await authService.Revoke(username);
+
+        return NoContent();
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpPost]
+    [Route("revoke-all")]
+    public async Task<IActionResult> RevokeAll(CancellationToken cancellationToken = default)
+    {
+        await authService.RevokeAll(cancellationToken);
+
+        return NoContent();
     }
 }

@@ -15,7 +15,7 @@ public class TaskItem
     public DateTime UpdatedAt { get; set; }
     
     public Guid? ExecutorId { get; set; }
-    public User? Executor { get; set; }
+    public ApplicationUser? Executor { get; set; }
     
     public List<Attachment>? Attachments { get; set; }
 }

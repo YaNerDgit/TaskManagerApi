@@ -43,7 +43,7 @@ public static class ServiceCollectionExtensions
 
     public static WebApplicationBuilder AddOptions(this WebApplicationBuilder builder)
     {
-        builder.Services.Configure<AuthOptions>(builder.Configuration.GetSection("Authentication"));
+        builder.Services.Configure<AuthOptions>(builder.Configuration.GetSection("Jwt"));
         return builder;
     }
 }

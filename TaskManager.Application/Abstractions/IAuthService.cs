@@ -1,11 +1,14 @@
-﻿using TaskManager.Application.DTO;
-using TaskManager.Application.DTO.Requests.User;
+﻿using TaskManager.Application.DTO.Requests.User;
+using TaskManager.Application.DTO.Responses.User;
+using TaskManager.Domain.Entities;
 
 namespace TaskManager.Application.Abstractions;
 
 public interface IAuthService
 {
-    Task<UserDto> Register(RegisterUserRequest userRegister);
-    Task<UserDto> Login(LoginUserRequest user);
-    UserDto GenerateToken(UserDto user);
+    Task<AuthResponse> Register(RegisterUserRequest userRegister, CancellationToken cancellationToken = default);
+    Task<AuthResponse> Login(LoginUserRequest user, CancellationToken cancellationToken = default);
+    Task<TokenModel> RefreshToken(TokenModel? tokenModel);
+    Task Revoke(string userName, CancellationToken cancellationToken = default);
+    Task RevokeAll(CancellationToken cancellationToken = default);
 }
